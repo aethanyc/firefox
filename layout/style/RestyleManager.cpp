@@ -946,8 +946,9 @@ static bool RecomputePosition(nsIFrame* aFrame) {
       nsIFrame* firstContinuation =
           nsLayoutUtils::FirstContinuationOrIBSplitSibling(aFrame);
 
-      if (auto* ssc =
-              StickyScrollContainer::GetOrCreateForFrame(firstContinuation)) {
+      if (auto* ssc = StickyScrollContainer::GetOrCreateForFrame(
+              firstContinuation,
+              StickyScrollContainer::IncludeFixedPosCB::Yes)) {
         ssc->ComputeStickyOffsets(firstContinuation);
         ssc->PositionContinuations(firstContinuation);
       }

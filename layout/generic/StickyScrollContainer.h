@@ -26,23 +26,36 @@ enum class ScrollDirection : uint8_t;
 namespace mozilla {
 
 class ScrollContainerFrame;
+class ViewportFrame;
 
 class StickyScrollContainer final {
  public:
+  // Whether GetOrCreateForFrame() and GetForFrame() also look for the
+  // StickyScrollContainer of the fixed-pos containing block (a ViewportFrame or
+  // nsPageContentFrame).
+  enum class IncludeFixedPosCB : bool { No, Yes };
+
   /**
    * Find (and create if necessary) the StickyScrollContainer associated with
    * the scroll container of the given frame, if a scroll container exists.
+   *
+   * If there is no scroll container, aIncludeFixedPosCB is Yes, and the given
+   * frame is inside a fixed-pos subtree, find (and create if necessary) the
+   * StickyScrollContainer of the fixed-pos containing block.
    */
-  static StickyScrollContainer* GetOrCreateForFrame(nsIFrame*);
+  static StickyScrollContainer* GetOrCreateForFrame(
+      nsIFrame*, IncludeFixedPosCB aIncludeFixedPosCB = IncludeFixedPosCB::No);
 
   /**
-   * As GetOrCreateForFrame, but returning null if the scroll container lacks
-   * a StickyScrollContainer (instead of creating one). Use this flavor for
-   * read-only queries, such as from view timeline code: if no
-   * StickyScrollContainer exists there is no sticking to report, and creating
-   * one would needlessly mutate layout state.
+   * As GetOrCreateForFrame, but returning null if the scroll container (or the
+   * fixed-pos containing block) lacks a StickyScrollContainer (instead of
+   * creating one). Use this flavor for read-only queries, such as from view
+   * timeline code: if no StickyScrollContainer exists there is no sticking to
+   * report, and creating one would needlessly mutate layout state.
    */
-  static StickyScrollContainer* GetForFrame(const nsIFrame*);
+  static StickyScrollContainer* GetForFrame(
+      const nsIFrame*,
+      IncludeFixedPosCB aIncludeFixedPosCB = IncludeFixedPosCB::No);
 
   /**
    * Return whether sticky positioning can apply to aFrame, regardless of its
@@ -53,6 +66,8 @@ class StickyScrollContainer final {
   void AddFrame(nsIFrame* aFrame);
   void RemoveFrame(nsIFrame* aFrame) { mFrames.Remove(aFrame); }
 
+  // Returns null if a fixed-pos containing block owns this
+  // StickyScrollContainer.
   ScrollContainerFrame* ScrollContainer() const;
 
   // Compute the offsets for a sticky position element
@@ -157,6 +172,7 @@ class StickyScrollContainer final {
   bool ShouldFlattenAway() const { return mShouldFlatten; }
 
   explicit StickyScrollContainer(ScrollContainerFrame* aScrollContainerFrame);
+  explicit StickyScrollContainer(ViewportFrame* aViewportFrame);
 
  private:
   /**
