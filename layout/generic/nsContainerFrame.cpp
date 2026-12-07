@@ -2444,7 +2444,7 @@ bool nsContainerFrame::ShouldAvoidBreakInside(
   if (aReflowInput.mFlags.mIsTopOfPage) {
     return false;
   }
-  if (IsAbsolutelyPositioned(disp)) {
+  if (IsAbsolutelyPositioned()) {
     return false;
   }
   if (GetPrevInFlow()) {
