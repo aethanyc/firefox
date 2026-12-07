@@ -880,7 +880,7 @@ void nsContainerFrame::FinishReflowWithAbsoluteFrames(
     nsPresContext* aPresContext, ReflowOutput& aDesiredSize,
     const ReflowInput& aReflowInput, nsReflowStatus& aStatus) {
   ReflowAbsoluteFrames(aPresContext, aDesiredSize, aReflowInput, aStatus);
-  FinishAndStoreOverflow(&aDesiredSize, aReflowInput.mStyleDisplay);
+  FinishAndStoreOverflow(&aDesiredSize);
 }
 
 void nsContainerFrame::ReflowAbsoluteFrames(nsPresContext* aPresContext,
