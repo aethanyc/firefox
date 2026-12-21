@@ -7344,8 +7344,11 @@ void nsCSSFrameConstructor::GetAlternateTextFor(const Element& aElement,
 nsIFrame* nsCSSFrameConstructor::CreateContinuingOuterTableFrame(
     nsIFrame* aFrame, nsContainerFrame* aParentFrame, nsIContent* aContent,
     ComputedStyle* aComputedStyle) {
-  nsTableWrapperFrame* newFrame =
-      NS_NewTableWrapperFrame(mPresShell, aComputedStyle);
+  nsContainerFrame* newFrame =
+      aFrame->GetClassID() ==
+              nsQueryFrame::ClassID::nsMathMLmtableWrapperFrame_id
+          ? NS_NewMathMLmtableOuterFrame(mPresShell, aComputedStyle)
+          : NS_NewTableWrapperFrame(mPresShell, aComputedStyle);
 
   newFrame->Init(aContent, aParentFrame, aFrame);
 
@@ -7372,7 +7375,10 @@ nsIFrame* nsCSSFrameConstructor::CreateContinuingOuterTableFrame(
 nsIFrame* nsCSSFrameConstructor::CreateContinuingTableFrame(
     nsIFrame* aFrame, nsContainerFrame* aParentFrame, nsIContent* aContent,
     ComputedStyle* aComputedStyle) {
-  nsTableFrame* newFrame = NS_NewTableFrame(mPresShell, aComputedStyle);
+  nsContainerFrame* newFrame =
+      aFrame->GetClassID() == nsQueryFrame::ClassID::nsMathMLmtableFrame_id
+          ? NS_NewMathMLmtableFrame(mPresShell, aComputedStyle)
+          : NS_NewTableFrame(mPresShell, aComputedStyle);
 
   newFrame->Init(aContent, aParentFrame, aFrame);
 
@@ -7460,13 +7466,25 @@ nsIFrame* nsCSSFrameConstructor::CreateContinuingFrame(
       newFrame->Init(content, aParentFrame, aFrame);
       break;
     case ClassID::nsBlockFrame_id:
-    case ClassID::nsMathMLmathBlockFrame_id:
-    case ClassID::nsMathMLmtdInnerFrame_id:
-    case ClassID::ComboboxLabelFrame_id:
-    case ClassID::FileControlLabelFrame_id:
       MOZ_ASSERT(!aFrame->IsTableCaption(),
                  "no support for fragmenting table captions yet");
       newFrame = NS_NewBlockFrame(mPresShell, computedStyle);
+      newFrame->Init(content, aParentFrame, aFrame);
+      break;
+    case ClassID::nsMathMLmathBlockFrame_id:
+      newFrame = NS_NewMathMLmathBlockFrame(mPresShell, computedStyle);
+      newFrame->Init(content, aParentFrame, aFrame);
+      break;
+    case ClassID::nsMathMLmtdInnerFrame_id:
+      newFrame = NS_NewMathMLmtdInnerFrame(mPresShell, computedStyle);
+      newFrame->Init(content, aParentFrame, aFrame);
+      break;
+    case ClassID::ComboboxLabelFrame_id:
+      newFrame = NS_NewComboboxLabelFrame(mPresShell, computedStyle);
+      newFrame->Init(content, aParentFrame, aFrame);
+      break;
+    case ClassID::FileControlLabelFrame_id:
+      newFrame = NS_NewFileControlLabelFrame(mPresShell, computedStyle);
       newFrame->Init(content, aParentFrame, aFrame);
       break;
     case ClassID::ColumnSetWrapperFrame_id:
@@ -7506,8 +7524,10 @@ nsIFrame* nsCSSFrameConstructor::CreateContinuingFrame(
       break;
     case ClassID::nsTableRowFrame_id:
     case ClassID::nsMathMLmtrFrame_id: {
-      nsTableRowFrame* rowFrame =
-          NS_NewTableRowFrame(mPresShell, computedStyle);
+      nsContainerFrame* rowFrame =
+          aFrame->GetClassID() == ClassID::nsMathMLmtrFrame_id
+              ? NS_NewMathMLmtrFrame(mPresShell, computedStyle)
+              : NS_NewTableRowFrame(mPresShell, computedStyle);
 
       rowFrame->Init(content, aParentFrame, aFrame);
 
@@ -7537,8 +7557,10 @@ nsIFrame* nsCSSFrameConstructor::CreateContinuingFrame(
       // See IsInAutoWidthTableCellForQuirk() in nsImageFrame.cpp.
       nsTableFrame* tableFrame =
           static_cast<nsTableRowFrame*>(aParentFrame)->GetTableFrame();
-      nsTableCellFrame* cellFrame =
-          NS_NewTableCellFrame(mPresShell, computedStyle, tableFrame);
+      nsContainerFrame* cellFrame =
+          aFrame->GetClassID() == ClassID::nsMathMLmtdFrame_id
+              ? NS_NewMathMLmtdFrame(mPresShell, computedStyle, tableFrame)
+              : NS_NewTableCellFrame(mPresShell, computedStyle, tableFrame);
 
       cellFrame->Init(content, aParentFrame, aFrame);
 
@@ -7556,8 +7578,11 @@ nsIFrame* nsCSSFrameConstructor::CreateContinuingFrame(
       newFrame->Init(content, aParentFrame, aFrame);
       break;
     case ClassID::nsFirstLetterFrame_id:
-    case ClassID::nsFloatingFirstLetterFrame_id:
       newFrame = NS_NewFirstLetterFrame(mPresShell, computedStyle);
+      newFrame->Init(content, aParentFrame, aFrame);
+      break;
+    case ClassID::nsFloatingFirstLetterFrame_id:
+      newFrame = NS_NewFloatingFirstLetterFrame(mPresShell, computedStyle);
       newFrame->Init(content, aParentFrame, aFrame);
       break;
     case ClassID::nsImageFrame_id: {
@@ -7597,6 +7622,8 @@ nsIFrame* nsCSSFrameConstructor::CreateContinuingFrame(
     default:
       MOZ_CRASH("unexpected frame class");
   }
+
+  MOZ_DIAGNOSTIC_ASSERT(newFrame->HasValidClassForContinuationOf(aFrame));
 
   // Init() set newFrame to be a fluid continuation of aFrame.
   // If we want a non-fluid continuation, we need to call SetPrevContinuation()

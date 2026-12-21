@@ -8099,6 +8099,17 @@ nsresult nsIFrame::AttributeChanged(int32_t aNameSpaceID, nsAtom* aAttribute,
   return NS_OK;
 }
 
+bool nsIFrame::HasValidClassForContinuationOf(
+    const nsIFrame* aPrevContinuation) const {
+  const ClassID prevClass = aPrevContinuation->GetClassID();
+  if (mClass == prevClass) {
+    return true;
+  }
+  // nsContinuingTextFrame is the continuation class of nsTextFrame.
+  return mClass == ClassID::nsContinuingTextFrame_id &&
+         prevClass == ClassID::nsTextFrame_id;
+}
+
 nsIFrame* nsIFrame::GetPrevContinuation() const { return nullptr; }
 
 void nsIFrame::SetPrevContinuation(nsIFrame*) {
