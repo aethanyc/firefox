@@ -7488,91 +7488,125 @@ nsIFrame* nsCSSFrameConstructor::CreateContinuingFrame(
   nsIFrame* newFrame = nullptr;
   nsIFrame* nextContinuation = aFrame->GetNextContinuation();
   nsIFrame* nextInFlow = aFrame->GetNextInFlow();
-
-  // Use the frame type to determine what type of frame to create
-  LayoutFrameType frameType = aFrame->Type();
   nsIContent* content = aFrame->GetContent();
 
-  if (LayoutFrameType::Text == frameType) {
-    newFrame = NS_NewContinuingTextFrame(mPresShell, computedStyle);
-    newFrame->Init(content, aParentFrame, aFrame);
-  } else if (LayoutFrameType::Inline == frameType) {
-    if (aFrame->GetClassID() ==
-        nsQueryFrame::ClassID::nsMathMLmathInlineFrame_id) {
-      newFrame = NS_NewMathMLmathInlineFrame(mPresShell, computedStyle);
-    } else {
+  // Use the frame class to determine what class of frame to create.
+  using enum nsQueryFrame::ClassID;
+  switch (aFrame->GetClassID()) {
+    case nsTextFrame_id:
+    case nsContinuingTextFrame_id:
+      newFrame = NS_NewContinuingTextFrame(mPresShell, computedStyle);
+      newFrame->Init(content, aParentFrame, aFrame);
+      break;
+    case nsInlineFrame_id:
       newFrame = NS_NewInlineFrame(mPresShell, computedStyle);
+      newFrame->Init(content, aParentFrame, aFrame);
+      break;
+    case nsMathMLmathInlineFrame_id:
+      newFrame = NS_NewMathMLmathInlineFrame(mPresShell, computedStyle);
+      newFrame->Init(content, aParentFrame, aFrame);
+      break;
+    case nsBlockFrame_id:
+    case nsMathMLmathBlockFrame_id:
+    case nsMathMLmtdInnerFrame_id:
+    case ComboboxLabelFrame_id:
+    case FileControlLabelFrame_id:
+      MOZ_ASSERT(!aFrame->IsTableCaption(),
+                 "no support for fragmenting table captions yet");
+      newFrame = NS_NewBlockFrame(mPresShell, computedStyle);
+      newFrame->Init(content, aParentFrame, aFrame);
+      break;
+    case ColumnSetWrapperFrame_id:
+      newFrame = NS_NewColumnSetWrapperFrame(mPresShell, computedStyle,
+                                             NS_FRAME_STATE_NONE);
+      newFrame->Init(content, aParentFrame, aFrame);
+      break;
+    case nsColumnSetFrame_id:
+      MOZ_ASSERT(!aFrame->IsTableCaption(),
+                 "no support for fragmenting table captions yet");
+      newFrame =
+          NS_NewColumnSetFrame(mPresShell, computedStyle, NS_FRAME_STATE_NONE);
+      newFrame->Init(content, aParentFrame, aFrame);
+      break;
+    case PrintedSheetFrame_id:
+      newFrame = ConstructPrintedSheetFrame(mPresShell, aParentFrame, aFrame);
+      break;
+    case nsPageFrame_id: {
+      nsCanvasFrame* canvasFrame;  // (unused outparam for ConstructPageFrame)
+      newFrame =
+          ConstructPageFrame(mPresShell, aParentFrame, aFrame, canvasFrame);
+      break;
     }
-    newFrame->Init(content, aParentFrame, aFrame);
-  } else if (LayoutFrameType::Block == frameType) {
-    MOZ_ASSERT(!aFrame->IsTableCaption(),
-               "no support for fragmenting table captions yet");
-    newFrame = NS_NewBlockFrame(mPresShell, computedStyle);
-    newFrame->Init(content, aParentFrame, aFrame);
-  } else if (LayoutFrameType::ColumnSetWrapper == frameType) {
-    newFrame = NS_NewColumnSetWrapperFrame(mPresShell, computedStyle,
-                                           NS_FRAME_STATE_NONE);
-    newFrame->Init(content, aParentFrame, aFrame);
-  } else if (LayoutFrameType::ColumnSet == frameType) {
-    MOZ_ASSERT(!aFrame->IsTableCaption(),
-               "no support for fragmenting table captions yet");
-    newFrame =
-        NS_NewColumnSetFrame(mPresShell, computedStyle, NS_FRAME_STATE_NONE);
-    newFrame->Init(content, aParentFrame, aFrame);
-  } else if (LayoutFrameType::PrintedSheet == frameType) {
-    newFrame = ConstructPrintedSheetFrame(mPresShell, aParentFrame, aFrame);
-  } else if (LayoutFrameType::Page == frameType) {
-    nsCanvasFrame* canvasFrame;  // (unused outparam for ConstructPageFrame)
-    newFrame =
-        ConstructPageFrame(mPresShell, aParentFrame, aFrame, canvasFrame);
-  } else if (LayoutFrameType::TableWrapper == frameType) {
-    newFrame = CreateContinuingTableWrapperFrame(aFrame, aParentFrame, content,
-                                                 computedStyle);
-  } else if (LayoutFrameType::Table == frameType) {
-    newFrame = CreateContinuingTableFrame(aFrame, aParentFrame, content,
-                                          computedStyle);
-  } else if (LayoutFrameType::TableRowGroup == frameType) {
-    newFrame = NS_NewTableRowGroupFrame(mPresShell, computedStyle);
-    newFrame->Init(content, aParentFrame, aFrame);
-  } else if (LayoutFrameType::TableRow == frameType) {
-    newFrame = CreateContinuingTableRowFrame(aFrame, aParentFrame, content,
-                                             computedStyle);
-  } else if (LayoutFrameType::TableCell == frameType) {
-    newFrame = CreateContinuingTableCellFrame(aFrame, aParentFrame, content,
-                                              computedStyle);
-  } else if (LayoutFrameType::Line == frameType) {
-    newFrame = NS_NewFirstLineFrame(mPresShell, computedStyle);
-    newFrame->Init(content, aParentFrame, aFrame);
-  } else if (LayoutFrameType::Letter == frameType) {
-    newFrame = NS_NewFirstLetterFrame(mPresShell, computedStyle);
-    newFrame->Init(content, aParentFrame, aFrame);
-  } else if (LayoutFrameType::Image == frameType) {
-    auto* imageFrame = static_cast<nsImageFrame*>(aFrame);
-    newFrame = imageFrame->CreateContinuingFrame(mPresShell, computedStyle);
-    newFrame->Init(content, aParentFrame, aFrame);
-  } else if (LayoutFrameType::ImageControl == frameType) {
-    newFrame = NS_NewImageControlFrame(mPresShell, computedStyle);
-    newFrame->Init(content, aParentFrame, aFrame);
-  } else if (LayoutFrameType::FieldSet == frameType) {
-    newFrame = NS_NewFieldSetFrame(mPresShell, computedStyle);
-    newFrame->Init(content, aParentFrame, aFrame);
-  } else if (LayoutFrameType::FlexContainer == frameType) {
-    newFrame = NS_NewFlexContainerFrame(mPresShell, computedStyle);
-    newFrame->Init(content, aParentFrame, aFrame);
-  } else if (LayoutFrameType::GridContainer == frameType) {
-    newFrame = NS_NewGridContainerFrame(mPresShell, computedStyle);
-    newFrame->Init(content, aParentFrame, aFrame);
-  } else if (LayoutFrameType::Ruby == frameType) {
-    newFrame = NS_NewRubyFrame(mPresShell, computedStyle);
-    newFrame->Init(content, aParentFrame, aFrame);
-  } else if (LayoutFrameType::RubyBaseContainer == frameType) {
-    newFrame = NS_NewRubyBaseContainerFrame(mPresShell, computedStyle);
-    newFrame->Init(content, aParentFrame, aFrame);
-  } else if (LayoutFrameType::RubyTextContainer == frameType) {
-    newFrame = NS_NewRubyTextContainerFrame(mPresShell, computedStyle);
-    newFrame->Init(content, aParentFrame, aFrame);
-  } else {
-    MOZ_CRASH("unexpected frame type");
+    case nsTableWrapperFrame_id:
+    case nsMathMLmtableWrapperFrame_id:
+      newFrame = CreateContinuingTableWrapperFrame(aFrame, aParentFrame,
+                                                   content, computedStyle);
+      break;
+    case nsTableFrame_id:
+    case nsMathMLmtableFrame_id:
+      newFrame = CreateContinuingTableFrame(aFrame, aParentFrame, content,
+                                            computedStyle);
+      break;
+    case nsTableRowGroupFrame_id:
+      newFrame = NS_NewTableRowGroupFrame(mPresShell, computedStyle);
+      newFrame->Init(content, aParentFrame, aFrame);
+      break;
+    case nsTableRowFrame_id:
+    case nsMathMLmtrFrame_id:
+      newFrame = CreateContinuingTableRowFrame(aFrame, aParentFrame, content,
+                                               computedStyle);
+      break;
+    case nsTableCellFrame_id:
+    case nsBCTableCellFrame_id:
+    case nsMathMLmtdFrame_id:
+      newFrame = CreateContinuingTableCellFrame(aFrame, aParentFrame, content,
+                                                computedStyle);
+      break;
+    case nsFirstLineFrame_id:
+      newFrame = NS_NewFirstLineFrame(mPresShell, computedStyle);
+      newFrame->Init(content, aParentFrame, aFrame);
+      break;
+    case nsFirstLetterFrame_id:
+    case nsFloatingFirstLetterFrame_id:
+      newFrame = NS_NewFirstLetterFrame(mPresShell, computedStyle);
+      newFrame->Init(content, aParentFrame, aFrame);
+      break;
+    case nsImageFrame_id: {
+      auto* imageFrame = static_cast<nsImageFrame*>(aFrame);
+      newFrame = imageFrame->CreateContinuingFrame(mPresShell, computedStyle);
+      newFrame->Init(content, aParentFrame, aFrame);
+      break;
+    }
+    case nsImageControlFrame_id:
+      newFrame = NS_NewImageControlFrame(mPresShell, computedStyle);
+      newFrame->Init(content, aParentFrame, aFrame);
+      break;
+    case nsFieldSetFrame_id:
+      newFrame = NS_NewFieldSetFrame(mPresShell, computedStyle);
+      newFrame->Init(content, aParentFrame, aFrame);
+      break;
+    case nsFlexContainerFrame_id:
+      newFrame = NS_NewFlexContainerFrame(mPresShell, computedStyle);
+      newFrame->Init(content, aParentFrame, aFrame);
+      break;
+    case nsGridContainerFrame_id:
+      newFrame = NS_NewGridContainerFrame(mPresShell, computedStyle);
+      newFrame->Init(content, aParentFrame, aFrame);
+      break;
+    case nsRubyFrame_id:
+      newFrame = NS_NewRubyFrame(mPresShell, computedStyle);
+      newFrame->Init(content, aParentFrame, aFrame);
+      break;
+    case nsRubyBaseContainerFrame_id:
+      newFrame = NS_NewRubyBaseContainerFrame(mPresShell, computedStyle);
+      newFrame->Init(content, aParentFrame, aFrame);
+      break;
+    case nsRubyTextContainerFrame_id:
+      newFrame = NS_NewRubyTextContainerFrame(mPresShell, computedStyle);
+      newFrame->Init(content, aParentFrame, aFrame);
+      break;
+    default:
+      MOZ_CRASH("unexpected frame class");
   }
 
   // Init() set newFrame to be a fluid continuation of aFrame.
