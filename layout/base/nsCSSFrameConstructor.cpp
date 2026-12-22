@@ -7434,6 +7434,54 @@ nsIFrame* nsCSSFrameConstructor::CreateContinuingTableFrame(
   return newFrame;
 }
 
+nsIFrame* nsCSSFrameConstructor::CreateContinuingTableRowFrame(
+    nsIFrame* aFrame, nsContainerFrame* aParentFrame, nsIContent* aContent,
+    ComputedStyle* aComputedStyle) {
+  nsTableRowFrame* rowFrame = NS_NewTableRowFrame(mPresShell, aComputedStyle);
+
+  rowFrame->Init(aContent, aParentFrame, aFrame);
+
+  // Create a continuing frame for each table cell frame
+  nsFrameList newChildList;
+  nsIFrame* cellFrame = aFrame->PrincipalChildList().FirstChild();
+  while (cellFrame) {
+    // See if it's a table cell frame
+    if (cellFrame->IsTableCellFrame()) {
+      nsIFrame* continuingCellFrame =
+          CreateContinuingFrame(cellFrame, rowFrame);
+      newChildList.AppendFrame(nullptr, continuingCellFrame);
+    }
+    cellFrame = cellFrame->GetNextSibling();
+  }
+
+  rowFrame->SetInitialChildList(FrameChildListID::Principal,
+                                std::move(newChildList));
+
+  return rowFrame;
+}
+
+nsIFrame* nsCSSFrameConstructor::CreateContinuingTableCellFrame(
+    nsIFrame* aFrame, nsContainerFrame* aParentFrame, nsIContent* aContent,
+    ComputedStyle* aComputedStyle) {
+  // Warning: If you change this and add a wrapper frame around table cell
+  // frames, make sure Bug 368554 doesn't regress!
+  // See IsInAutoWidthTableCellForQuirk() in nsImageFrame.cpp.
+  nsTableFrame* tableFrame =
+      static_cast<nsTableRowFrame*>(aParentFrame)->GetTableFrame();
+  nsTableCellFrame* cellFrame =
+      NS_NewTableCellFrame(mPresShell, aComputedStyle, tableFrame);
+
+  cellFrame->Init(aContent, aParentFrame, aFrame);
+
+  // Create a continuing area frame
+  nsIFrame* blockFrame = aFrame->PrincipalChildList().FirstChild();
+  nsIFrame* continuingBlockFrame = CreateContinuingFrame(blockFrame, cellFrame);
+
+  SetInitialSingleChild(cellFrame, continuingBlockFrame);
+
+  return cellFrame;
+}
+
 nsIFrame* nsCSSFrameConstructor::CreateContinuingFrame(
     nsIFrame* aFrame, nsContainerFrame* aParentFrame, bool aIsFluid) {
   ComputedStyle* computedStyle = aFrame->Style();
@@ -7487,45 +7535,11 @@ nsIFrame* nsCSSFrameConstructor::CreateContinuingFrame(
     newFrame = NS_NewTableRowGroupFrame(mPresShell, computedStyle);
     newFrame->Init(content, aParentFrame, aFrame);
   } else if (LayoutFrameType::TableRow == frameType) {
-    nsTableRowFrame* rowFrame = NS_NewTableRowFrame(mPresShell, computedStyle);
-
-    rowFrame->Init(content, aParentFrame, aFrame);
-
-    // Create a continuing frame for each table cell frame
-    nsFrameList newChildList;
-    nsIFrame* cellFrame = aFrame->PrincipalChildList().FirstChild();
-    while (cellFrame) {
-      // See if it's a table cell frame
-      if (cellFrame->IsTableCellFrame()) {
-        nsIFrame* continuingCellFrame =
-            CreateContinuingFrame(cellFrame, rowFrame);
-        newChildList.AppendFrame(nullptr, continuingCellFrame);
-      }
-      cellFrame = cellFrame->GetNextSibling();
-    }
-
-    rowFrame->SetInitialChildList(FrameChildListID::Principal,
-                                  std::move(newChildList));
-    newFrame = rowFrame;
-
+    newFrame = CreateContinuingTableRowFrame(aFrame, aParentFrame, content,
+                                             computedStyle);
   } else if (LayoutFrameType::TableCell == frameType) {
-    // Warning: If you change this and add a wrapper frame around table cell
-    // frames, make sure Bug 368554 doesn't regress!
-    // See IsInAutoWidthTableCellForQuirk() in nsImageFrame.cpp.
-    nsTableFrame* tableFrame =
-        static_cast<nsTableRowFrame*>(aParentFrame)->GetTableFrame();
-    nsTableCellFrame* cellFrame =
-        NS_NewTableCellFrame(mPresShell, computedStyle, tableFrame);
-
-    cellFrame->Init(content, aParentFrame, aFrame);
-
-    // Create a continuing area frame
-    nsIFrame* blockFrame = aFrame->PrincipalChildList().FirstChild();
-    nsIFrame* continuingBlockFrame =
-        CreateContinuingFrame(blockFrame, cellFrame);
-
-    SetInitialSingleChild(cellFrame, continuingBlockFrame);
-    newFrame = cellFrame;
+    newFrame = CreateContinuingTableCellFrame(aFrame, aParentFrame, content,
+                                              computedStyle);
   } else if (LayoutFrameType::Line == frameType) {
     newFrame = NS_NewFirstLineFrame(mPresShell, computedStyle);
     newFrame->Init(content, aParentFrame, aFrame);

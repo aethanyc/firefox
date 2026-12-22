@@ -1717,6 +1717,16 @@ class nsCSSFrameConstructor final : public nsFrameManager {
                                        nsIContent* aContent,
                                        ComputedStyle* aComputedStyle);
 
+  nsIFrame* CreateContinuingTableRowFrame(nsIFrame* aFrame,
+                                          nsContainerFrame* aParentFrame,
+                                          nsIContent* aContent,
+                                          ComputedStyle* aComputedStyle);
+
+  nsIFrame* CreateContinuingTableCellFrame(nsIFrame* aFrame,
+                                           nsContainerFrame* aParentFrame,
+                                           nsIContent* aContent,
+                                           ComputedStyle* aComputedStyle);
+
   //----------------------------------------
 
   // Methods support creating block frames and their children
