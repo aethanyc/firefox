@@ -7484,6 +7484,9 @@ nsIFrame* nsCSSFrameConstructor::CreateContinuingTableCellFrame(
 
 nsIFrame* nsCSSFrameConstructor::CreateContinuingFrame(
     nsIFrame* aFrame, nsContainerFrame* aParentFrame, bool aIsFluid) {
+  MOZ_ASSERT(!aFrame->IsTableCaption(),
+             "no support for fragmenting table captions yet");
+
   ComputedStyle* computedStyle = aFrame->Style();
   nsIFrame* newFrame = nullptr;
   nsIFrame* nextContinuation = aFrame->GetNextContinuation();
@@ -7509,10 +7512,6 @@ nsIFrame* nsCSSFrameConstructor::CreateContinuingFrame(
     case nsBlockFrame_id:
     case nsMathMLmathBlockFrame_id:
     case nsMathMLmtdInnerFrame_id:
-    case ComboboxLabelFrame_id:
-    case FileControlLabelFrame_id:
-      MOZ_ASSERT(!aFrame->IsTableCaption(),
-                 "no support for fragmenting table captions yet");
       newFrame = NS_NewBlockFrame(mPresShell, computedStyle);
       newFrame->Init(content, aParentFrame, aFrame);
       break;
@@ -7522,8 +7521,6 @@ nsIFrame* nsCSSFrameConstructor::CreateContinuingFrame(
       newFrame->Init(content, aParentFrame, aFrame);
       break;
     case nsColumnSetFrame_id:
-      MOZ_ASSERT(!aFrame->IsTableCaption(),
-                 "no support for fragmenting table captions yet");
       newFrame =
           NS_NewColumnSetFrame(mPresShell, computedStyle, NS_FRAME_STATE_NONE);
       newFrame->Init(content, aParentFrame, aFrame);
