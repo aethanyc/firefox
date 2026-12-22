@@ -8102,6 +8102,18 @@ nsresult nsIFrame::AttributeChanged(int32_t aNameSpaceID, nsAtom* aAttribute,
   return NS_OK;
 }
 
+bool nsIFrame::IsClassValidForContinuation(const nsIFrame* aFrame,
+                                           const nsIFrame* aContinuation) {
+  const ClassID frameClass = aFrame->GetClassID();
+  const ClassID continuationClass = aContinuation->GetClassID();
+  if (frameClass == continuationClass) {
+    return true;
+  }
+  // nsContinuingTextFrame is the continuation class of nsTextFrame.
+  return frameClass == ClassID::nsTextFrame_id &&
+         continuationClass == ClassID::nsContinuingTextFrame_id;
+}
+
 nsIFrame* nsIFrame::GetPrevContinuation() const { return nullptr; }
 
 void nsIFrame::SetPrevContinuation(nsIFrame*) {

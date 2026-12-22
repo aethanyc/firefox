@@ -7344,8 +7344,11 @@ void nsCSSFrameConstructor::GetAlternateTextFor(const Element& aElement,
 nsIFrame* nsCSSFrameConstructor::CreateContinuingTableWrapperFrame(
     nsIFrame* aFrame, nsContainerFrame* aParentFrame, nsIContent* aContent,
     ComputedStyle* aComputedStyle) {
-  nsTableWrapperFrame* newFrame =
-      NS_NewTableWrapperFrame(mPresShell, aComputedStyle);
+  nsContainerFrame* newFrame =
+      aFrame->GetClassID() ==
+              nsQueryFrame::ClassID::nsMathMLmtableWrapperFrame_id
+          ? NS_NewMathMLmtableWrapperFrame(mPresShell, aComputedStyle)
+          : NS_NewTableWrapperFrame(mPresShell, aComputedStyle);
 
   newFrame->Init(aContent, aParentFrame, aFrame);
 
@@ -7372,7 +7375,10 @@ nsIFrame* nsCSSFrameConstructor::CreateContinuingTableWrapperFrame(
 nsIFrame* nsCSSFrameConstructor::CreateContinuingTableFrame(
     nsIFrame* aFrame, nsContainerFrame* aParentFrame, nsIContent* aContent,
     ComputedStyle* aComputedStyle) {
-  nsTableFrame* newFrame = NS_NewTableFrame(mPresShell, aComputedStyle);
+  nsContainerFrame* newFrame =
+      aFrame->GetClassID() == nsQueryFrame::ClassID::nsMathMLmtableFrame_id
+          ? NS_NewMathMLmtableFrame(mPresShell, aComputedStyle)
+          : NS_NewTableFrame(mPresShell, aComputedStyle);
 
   newFrame->Init(aContent, aParentFrame, aFrame);
 
@@ -7437,7 +7443,10 @@ nsIFrame* nsCSSFrameConstructor::CreateContinuingTableFrame(
 nsIFrame* nsCSSFrameConstructor::CreateContinuingTableRowFrame(
     nsIFrame* aFrame, nsContainerFrame* aParentFrame, nsIContent* aContent,
     ComputedStyle* aComputedStyle) {
-  nsTableRowFrame* rowFrame = NS_NewTableRowFrame(mPresShell, aComputedStyle);
+  nsContainerFrame* rowFrame =
+      aFrame->GetClassID() == nsQueryFrame::ClassID::nsMathMLmtrFrame_id
+          ? NS_NewMathMLmtrFrame(mPresShell, aComputedStyle)
+          : NS_NewTableRowFrame(mPresShell, aComputedStyle);
 
   rowFrame->Init(aContent, aParentFrame, aFrame);
 
@@ -7468,8 +7477,10 @@ nsIFrame* nsCSSFrameConstructor::CreateContinuingTableCellFrame(
   // See IsInAutoWidthTableCellForQuirk() in nsImageFrame.cpp.
   nsTableFrame* tableFrame =
       static_cast<nsTableRowFrame*>(aParentFrame)->GetTableFrame();
-  nsTableCellFrame* cellFrame =
-      NS_NewTableCellFrame(mPresShell, aComputedStyle, tableFrame);
+  nsContainerFrame* cellFrame =
+      aFrame->GetClassID() == nsQueryFrame::ClassID::nsMathMLmtdFrame_id
+          ? NS_NewMathMLmtdFrame(mPresShell, aComputedStyle, tableFrame)
+          : NS_NewTableCellFrame(mPresShell, aComputedStyle, tableFrame);
 
   cellFrame->Init(aContent, aParentFrame, aFrame);
 
@@ -7510,9 +7521,15 @@ nsIFrame* nsCSSFrameConstructor::CreateContinuingFrame(
       newFrame->Init(content, aParentFrame, aFrame);
       break;
     case nsBlockFrame_id:
-    case nsMathMLmathBlockFrame_id:
-    case nsMathMLmtdInnerFrame_id:
       newFrame = NS_NewBlockFrame(mPresShell, computedStyle);
+      newFrame->Init(content, aParentFrame, aFrame);
+      break;
+    case nsMathMLmathBlockFrame_id:
+      newFrame = NS_NewMathMLmathBlockFrame(mPresShell, computedStyle);
+      newFrame->Init(content, aParentFrame, aFrame);
+      break;
+    case nsMathMLmtdInnerFrame_id:
+      newFrame = NS_NewMathMLmtdInnerFrame(mPresShell, computedStyle);
       newFrame->Init(content, aParentFrame, aFrame);
       break;
     case ColumnSetWrapperFrame_id:
@@ -7564,8 +7581,11 @@ nsIFrame* nsCSSFrameConstructor::CreateContinuingFrame(
       newFrame->Init(content, aParentFrame, aFrame);
       break;
     case nsFirstLetterFrame_id:
-    case nsFloatingFirstLetterFrame_id:
       newFrame = NS_NewFirstLetterFrame(mPresShell, computedStyle);
+      newFrame->Init(content, aParentFrame, aFrame);
+      break;
+    case nsFloatingFirstLetterFrame_id:
+      newFrame = NS_NewFloatingFirstLetterFrame(mPresShell, computedStyle);
       newFrame->Init(content, aParentFrame, aFrame);
       break;
     case nsImageFrame_id: {

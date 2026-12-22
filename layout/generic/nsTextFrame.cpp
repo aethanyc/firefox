@@ -4838,8 +4838,9 @@ class nsContinuingTextFrame final : public nsTextFrame {
   nsTextFrame* GetPrevContinuation() const final { return mPrevContinuation; }
 
   void SetPrevContinuation(nsIFrame* aPrevContinuation) final {
-    NS_ASSERTION(!aPrevContinuation || Type() == aPrevContinuation->Type(),
-                 "setting a prev continuation with incorrect type!");
+    MOZ_ASSERT(!aPrevContinuation ||
+                   IsClassValidForContinuation(aPrevContinuation, this),
+               "Setting a prev continuation with incorrect class!");
     NS_ASSERTION(
         !nsSplittableFrame::IsInPrevContinuationChain(aPrevContinuation, this),
         "creating a loop in continuation chain!");
@@ -4854,8 +4855,8 @@ class nsContinuingTextFrame final : public nsTextFrame {
   }
 
   void SetPrevInFlow(nsIFrame* aPrevInFlow) final {
-    NS_ASSERTION(!aPrevInFlow || Type() == aPrevInFlow->Type(),
-                 "setting a prev in flow with incorrect type!");
+    MOZ_ASSERT(!aPrevInFlow || IsClassValidForContinuation(aPrevInFlow, this),
+               "Setting a prev-in-flow with incorrect class!");
     NS_ASSERTION(
         !nsSplittableFrame::IsInPrevContinuationChain(aPrevInFlow, this),
         "creating a loop in continuation chain!");

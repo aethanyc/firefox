@@ -3636,6 +3636,12 @@ class nsIFrame : public nsQueryFrame {
   ClassID GetClassID() const { return mClass; }
 
   /**
+   * Return true if aContinuation's class is valid for a continuation of aFrame.
+   */
+  static bool IsClassValidForContinuation(const nsIFrame* aFrame,
+                                          const nsIFrame* aContinuation);
+
+  /**
    * Get the type flags of the frame.
    *
    * @see mozilla::LayoutFrameType
