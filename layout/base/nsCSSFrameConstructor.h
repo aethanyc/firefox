@@ -625,12 +625,10 @@ class nsCSSFrameConstructor final : public nsFrameManager {
      @return the frame that was constructed.  This frame is what the caller
              will set as the frame on the content.  Guaranteed non-null.
   */
-  using FrameFullConstructor =
-      nsIFrame* (nsCSSFrameConstructor::*)(nsFrameConstructorState & aState,
-                                           FrameConstructionItem& aItem,
-                                           nsContainerFrame* aParentFrame,
-                                           const nsStyleDisplay* aStyleDisplay,
-                                           nsFrameList& aFrameList);
+  using FrameFullConstructor = nsIFrame* (nsCSSFrameConstructor::*)(
+      nsFrameConstructorState& aState, FrameConstructionItem& aItem,
+      nsContainerFrame* aParentFrame, const nsStyleDisplay* aStyleDisplay,
+      nsFrameList& aFrameList);
 
   /* Bits that modify the way a FrameConstructionData is handled */
 
@@ -1709,10 +1707,10 @@ class nsCSSFrameConstructor final : public nsFrameManager {
   bool MaybeRecreateContainerForFrameRemoval(nsIFrame* aFrame);
   bool ShouldRebuildFrameTreeForReplicatedFrames(nsIFrame*);
 
-  nsIFrame* CreateContinuingOuterTableFrame(nsIFrame* aFrame,
-                                            nsContainerFrame* aParentFrame,
-                                            nsIContent* aContent,
-                                            ComputedStyle* aComputedStyle);
+  nsIFrame* CreateContinuingTableWrapperFrame(nsIFrame* aFrame,
+                                              nsContainerFrame* aParentFrame,
+                                              nsIContent* aContent,
+                                              ComputedStyle* aComputedStyle);
 
   nsIFrame* CreateContinuingTableFrame(nsIFrame* aFrame,
                                        nsContainerFrame* aParentFrame,

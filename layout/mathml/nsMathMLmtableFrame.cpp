@@ -631,8 +631,8 @@ NS_QUERYFRAME_HEAD(nsMathMLmtableWrapperFrame)
   NS_QUERYFRAME_ENTRY(nsIMathMLFrame)
 NS_QUERYFRAME_TAIL_INHERITING(nsTableWrapperFrame)
 
-nsContainerFrame* NS_NewMathMLmtableOuterFrame(PresShell* aPresShell,
-                                               ComputedStyle* aStyle) {
+nsContainerFrame* NS_NewMathMLmtableWrapperFrame(PresShell* aPresShell,
+                                                 ComputedStyle* aStyle) {
   return new nsMathMLmtableWrapperFrame(aStyle, aPresShell->GetPresContext());
 }
 

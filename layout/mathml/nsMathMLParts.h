@@ -34,8 +34,8 @@ nsIFrame* NS_NewMathMLmunderoverFrame(mozilla::PresShell* aPresShell,
                                       mozilla::ComputedStyle* aStyle);
 nsIFrame* NS_NewMathMLmmultiscriptsFrame(mozilla::PresShell* aPresShell,
                                          mozilla::ComputedStyle* aStyle);
-nsContainerFrame* NS_NewMathMLmtableOuterFrame(mozilla::PresShell* aPresShell,
-                                               mozilla::ComputedStyle* aStyle);
+nsContainerFrame* NS_NewMathMLmtableWrapperFrame(
+    mozilla::PresShell* aPresShell, mozilla::ComputedStyle* aStyle);
 nsContainerFrame* NS_NewMathMLmtableFrame(mozilla::PresShell* aPresShell,
                                           mozilla::ComputedStyle* aStyle);
 nsContainerFrame* NS_NewMathMLmtrFrame(mozilla::PresShell* aPresShell,

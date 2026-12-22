@@ -25,7 +25,7 @@ class PresShell;
 class nsMathMLmtableWrapperFrame final : public nsTableWrapperFrame,
                                          public nsMathMLFrame {
  public:
-  friend nsContainerFrame* NS_NewMathMLmtableOuterFrame(
+  friend nsContainerFrame* NS_NewMathMLmtableWrapperFrame(
       mozilla::PresShell* aPresShell, ComputedStyle* aStyle);
 
   NS_DECL_QUERYFRAME

@@ -2045,7 +2045,7 @@ nsIFrame* nsCSSFrameConstructor::ConstructTable(nsFrameConstructorState& aState,
   // frame
   nsContainerFrame* newFrame;
   if (isMathMLContent) {
-    newFrame = NS_NewMathMLmtableOuterFrame(mPresShell, outerComputedStyle);
+    newFrame = NS_NewMathMLmtableWrapperFrame(mPresShell, outerComputedStyle);
   } else {
     newFrame = NS_NewTableWrapperFrame(mPresShell, outerComputedStyle);
   }
@@ -7341,7 +7341,7 @@ void nsCSSFrameConstructor::GetAlternateTextFor(const Element& aElement,
   }
 }
 
-nsIFrame* nsCSSFrameConstructor::CreateContinuingOuterTableFrame(
+nsIFrame* nsCSSFrameConstructor::CreateContinuingTableWrapperFrame(
     nsIFrame* aFrame, nsContainerFrame* aParentFrame, nsIContent* aContent,
     ComputedStyle* aComputedStyle) {
   nsTableWrapperFrame* newFrame =
@@ -7478,8 +7478,8 @@ nsIFrame* nsCSSFrameConstructor::CreateContinuingFrame(
     newFrame =
         ConstructPageFrame(mPresShell, aParentFrame, aFrame, canvasFrame);
   } else if (LayoutFrameType::TableWrapper == frameType) {
-    newFrame = CreateContinuingOuterTableFrame(aFrame, aParentFrame, content,
-                                               computedStyle);
+    newFrame = CreateContinuingTableWrapperFrame(aFrame, aParentFrame, content,
+                                                 computedStyle);
   } else if (LayoutFrameType::Table == frameType) {
     newFrame = CreateContinuingTableFrame(aFrame, aParentFrame, content,
                                           computedStyle);
