@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>Block-level math that fragments in a multi-column container</title>
+<link rel="author" title="Ting-Yu Lin" href="mailto:tlin@mozilla.com">
+<link rel="author" title="Mozilla" href="https://www.mozilla.org/">
+<link rel="help" href="https://bugzilla.mozilla.org/show_bug.cgi?id=XXX">
+<style>
+.multicol {
+  column-count: 3;
+  column-fill: auto;
+  width: 600px;
+  height: 100px;
+}
+math {
+  height: 250px;
+}
+</style>
+<div class="multicol">
+  <math display="block">
+    <mtext>math</mtext>
+  </math>
+</div>
