@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>CSS Pseudo-Elements Test: ::first-letter in a right-to-left pre with multiple lines, after a font-size change</title>
+<link rel="author" title="Ting-Yu Lin" href="mailto:tlin@mozilla.com">
+<link rel="author" title="Mozilla" href="https://www.mozilla.org/">
+<link rel="help" href="https://drafts.csswg.org/css-pseudo-4/#first-letter-pseudo">
+<link rel="help" href="https://bugzilla.mozilla.org/show_bug.cgi?id=2109127">
+<link rel="match" href="first-letter-rtl-pre-multiple-lines-ref.html">
+<meta name="assert" content="The text after the preserved newlines renders as usual when the block has a ::first-letter, after a font-size change.">
+
+<style>
+pre {
+  float: left;
+  white-space: pre-wrap;
+  border-inline-end: 3px solid;
+}
+pre::first-letter {
+  color: green;
+}
+</style>
+
+<div style="direction: rtl">
+<pre>a&#9;
+cd
+ef</pre>
+</div>
+
+<script>
+document.documentElement.offsetHeight;
+const pre = document.querySelector("pre");
+pre.style.fontSize = "14px";
+</script>
